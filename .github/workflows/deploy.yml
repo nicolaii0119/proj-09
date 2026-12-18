@@ -8,7 +8,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: [self-hosted, finalexam]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,4 +17,4 @@ jobs:
         run: |
           TARGET="/var/www/student09/proj-09/public"
           mkdir -p "$TARGET"
-          rsync -av --delete ./public/ "$TARGET/"
+          rsync -av --no-o --no-g --delete ./public/ "$TARGET/"
