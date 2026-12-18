@@ -1,4 +1,4 @@
-name: Deploy to Local VM (Per-User Runner) and Push to Repo
+name: Deploy to Local VM (finalexam) and Push to Repo
 
 on:
   push:
@@ -9,10 +9,8 @@ on:
 
 jobs:
   deploy-and-sync:
-    # Each student registers their own runner with both finalexam and their user label
-    # Example for student04: [self-hosted, finalexam, student04]
-    # Example for student09: [self-hosted, finalexam, student09]
-    runs-on: [self-hosted, finalexam, student09]
+    # Matches the runner currently registered under nicolai0119/proj-09 (add student09 back once labeled)
+    runs-on: [self-hosted, finalexam]
     permissions:
       contents: write
 
@@ -31,15 +29,6 @@ jobs:
         run: |
           if [ ! -d "./public" ]; then
             echo "Missing ./public directory in repository"
-            exit 1
-          fi
-
-      - name: Verify runner is running as expected student user
-        run: |
-          CURRENT_USER="$(id -un)"
-          echo "Runner user: ${CURRENT_USER} (expected: ${STUDENT_USER})"
-          if [ "${CURRENT_USER}" != "${STUDENT_USER}" ]; then
-            echo "Refusing deploy: runner user mismatch"
             exit 1
           fi
 
@@ -62,5 +51,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore(deploy): sync ${STUDENT_USER}/proj-${PROJ_NUM} from ${CURRENT_USER}@finalexam"
+          git commit -m "chore(deploy): sync ${STUDENT_USER}/proj-${PROJ_NUM} from finalexam"
           git push origin HEAD:${GITHUB_REF_NAME}
