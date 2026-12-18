@@ -1,55 +1,19 @@
-name: Deploy to Local VM (finalexam) and Push to Repo
+name: Deploy Project
 
 on:
   push:
-    branches: [main]
-    paths-ignore:
-      - "deployed-builds/**"
-  workflow_dispatch: {}
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-  deploy-and-sync:
-    # Matches the runner currently registered under nicolai0119/proj-09 (add student09 back once labeled)
+  deploy:
     runs-on: [self-hosted, finalexam]
-    permissions:
-      contents: write
-
-    env:
-      STUDENT_USER: student09
-      PROJ_NUM: "09"
-      VM_WEB_ROOT: /var/www
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
 
-      - name: Validate public build directory
+      - name: Deploy public files to VM
         run: |
-          if [ ! -d "./public" ]; then
-            echo "Missing ./public directory in repository"
-            exit 1
-          fi
-
-      - name: Deploy to local VM web root (Apache AliasMatch target)
-        run: |
-          TARGET="${VM_WEB_ROOT}/${STUDENT_USER}/proj-${PROJ_NUM}/public"
-          echo "Deploying to ${TARGET}"
-          mkdir -p "${TARGET}"
-          rsync -av --delete ./public/ "${TARGET}/"
-          chmod -R a+rX "${VM_WEB_ROOT}/${STUDENT_USER}/proj-${PROJ_NUM}"
-
-      - name: Stage and push generated artifacts to repo
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add -A
-          if git diff --staged --quiet; then
-            echo "No repository changes to commit."
-            exit 0
-          fi
-
-          git commit -m "chore(deploy): sync ${STUDENT_USER}/proj-${PROJ_NUM} from finalexam"
-          git push origin HEAD:${GITHUB_REF_NAME}
+          TARGET="/var/www/student09/proj-09/public"
+          mkdir -p "$TARGET"
+          rsync -av --delete ./public/ "$TARGET/"
